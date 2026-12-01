@@ -1,3 +1,4 @@
+mod counter;
 pub mod day01;
 
 use std::{error, str};
