@@ -7,14 +7,14 @@ fn parse_input(input: &str) -> Result<Vec<u32>, std::num::ParseIntError> {
 pub fn part1(input: &str) -> AocResult {
     let ids = parse_input(input)?;
     let counter = Counter::from(ids);
-    let product: u32 = counter.most_common(3).into_iter().product();
+    let product: u32 = counter.most_common(3).iter().map(|(v, _)| *v).product();
     Ok(product.to_string())
 }
 
 pub fn part2(input: &str) -> AocResult {
     let ids = parse_input(input)?;
     let counter = Counter::from(ids);
-    let product: u32 = counter.least_common(3).into_iter().product();
+    let product: u32 = counter.least_common(3).iter().map(|(v, _)| *v).product();
     Ok(product.to_string())
 }
 

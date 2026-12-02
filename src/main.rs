@@ -6,19 +6,21 @@ static SOLUTIONS: &[(Solver, Solver)] =
     &[(day01::part1, day01::part2), (day02::part1, day02::part2)];
 
 fn main() -> Result<(), Box<dyn error::Error>> {
-    let day: usize = match env::args().nth(1) {
-        Some(day) => day.parse()?,
-        None => return Err("Usage: cargo run --release -- [day]".into()),
+    let day = match env::args().nth(1) {
+        Some(day) => {
+            let day: usize = day.parse()?;
+            if day > SOLUTIONS.len() {
+                return Err(format!("Day {day} not yet implemented").into());
+            }
+            day
+        }
+        None => return Err("Usage: cargo run [--release] -- [day] [1 | 2]".into()),
     };
 
     let part: Part = match env::args().nth(2) {
         Some(part) => part.parse()?,
-        None => Part::default(),
+        None => Part::Both,
     };
-
-    if day > SOLUTIONS.len() {
-        return Err(format!("Day {day} not yet implemented").into());
-    }
 
     let input = std::fs::read_to_string(format!("inputs/day{day:02}.txt"))?;
 

@@ -3,21 +3,28 @@ use std::{
     hash::Hash,
 };
 
+/// A counter that tracks occurences of `T`.
+///
+/// Utilises a `HashMap` to keep count and exposes useful APIs.
 pub struct Counter<T>(HashMap<T, u32>);
 
 impl<T: Hash + Eq> Counter<T> {
+    /// Constructs a new `Counter` by constructing an empty `HashMap`.
     pub fn new() -> Self {
         Self(HashMap::new())
     }
 
+    /// Iterate over elements. This is unordered.
     pub fn iter(&self) -> Iter<'_, T, u32> {
         self.0.iter()
     }
 
+    /// Returns unordered `Vec` of values.
     pub fn values(&self) -> Vec<(&T, u32)> {
         self.iter().map(|(value, count)| (value, *count)).collect()
     }
 
+    /// Increments value `T` by one.
     pub fn increment(&mut self, value: T) {
         self.0
             .entry(value)
@@ -25,18 +32,18 @@ impl<T: Hash + Eq> Counter<T> {
             .or_insert(0);
     }
 
-    pub fn most_common(&self, n: usize) -> Vec<&T> {
+    /// Returns `n` most common occurances.
+    pub fn most_common(&self, n: usize) -> Vec<(&T, u32)> {
         let mut values = self.values();
         values.sort_by(|(_, a), (_, b)| b.cmp(a));
-        let mut values: Vec<&T> = values.into_iter().map(|(v, _)| v).collect();
         values.truncate(n);
         values
     }
 
-    pub fn least_common(&self, n: usize) -> Vec<&T> {
+    /// Returns `n` least common occurances.
+    pub fn least_common(&self, n: usize) -> Vec<(&T, u32)> {
         let mut values = self.values();
-        values.sort_by(|(_, a), (_, b)| a.cmp(b));
-        let mut values: Vec<&T> = values.into_iter().map(|(v, _)| v).collect();
+        values.sort_by_key(|(_, v)| *v);
         values.truncate(n);
         values
     }

@@ -7,9 +7,7 @@ use std::{error, str};
 pub type AocResult = Result<String, Box<dyn std::error::Error>>;
 pub type Solver = fn(&str) -> AocResult;
 
-#[derive(Default)]
 pub enum Part {
-    #[default]
     Both,
     First,
     Second,
