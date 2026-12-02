@@ -1,8 +1,9 @@
 use std::{env, error};
 
-use aoc2026::{Part, Solver, day01};
+use aoc2026::{Part, Solver, day01, day02};
 
-static SOLUTIONS: &[(Solver, Solver)] = &[(day01::part1, day01::part2)];
+static SOLUTIONS: &[(Solver, Solver)] =
+    &[(day01::part1, day01::part2), (day02::part1, day02::part2)];
 
 fn main() -> Result<(), Box<dyn error::Error>> {
     let day: usize = match env::args().nth(1) {

@@ -1,5 +1,6 @@
 mod counter;
 pub mod day01;
+pub mod day02;
 
 use std::{error, str};
 

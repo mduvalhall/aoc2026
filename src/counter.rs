@@ -1,4 +1,7 @@
-use std::{collections::HashMap, hash::Hash};
+use std::{
+    collections::{HashMap, hash_map::Iter},
+    hash::Hash,
+};
 
 pub struct Counter<T>(HashMap<T, u32>);
 
@@ -7,34 +10,33 @@ impl<T: Hash + Eq> Counter<T> {
         Self(HashMap::new())
     }
 
+    pub fn iter(&self) -> Iter<'_, T, u32> {
+        self.0.iter()
+    }
+
+    pub fn values(&self) -> Vec<(&T, u32)> {
+        self.iter().map(|(value, count)| (value, *count)).collect()
+    }
+
     pub fn increment(&mut self, value: T) {
-        if self.0.contains_key(&value) {
-            self.0.entry(value).and_modify(|count| *count += 1);
-        } else {
-            self.0.insert(value, 0);
-        }
+        self.0
+            .entry(value)
+            .and_modify(|count| *count += 1)
+            .or_insert(0);
     }
 
     pub fn most_common(&self, n: usize) -> Vec<&T> {
-        let mut values: Vec<(&T, u32)> = self
-            .0
-            .iter()
-            .map(|(value, count)| (value, *count))
-            .collect();
+        let mut values = self.values();
         values.sort_by(|(_, a), (_, b)| b.cmp(a));
-        let mut values: Vec<&T> = values.into_iter().map(|(value, _)| value).collect();
+        let mut values: Vec<&T> = values.into_iter().map(|(v, _)| v).collect();
         values.truncate(n);
         values
     }
 
     pub fn least_common(&self, n: usize) -> Vec<&T> {
-        let mut values: Vec<(&T, u32)> = self
-            .0
-            .iter()
-            .map(|(value, count)| (value, *count))
-            .collect();
+        let mut values = self.values();
         values.sort_by(|(_, a), (_, b)| a.cmp(b));
-        let mut values: Vec<&T> = values.into_iter().map(|(value, _)| value).collect();
+        let mut values: Vec<&T> = values.into_iter().map(|(v, _)| v).collect();
         values.truncate(n);
         values
     }
