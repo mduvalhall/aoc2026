@@ -93,7 +93,7 @@ pub fn part1(input: &str) -> AocResult {
     let mut count = 0;
     let mut square_width = 2;
     loop {
-        let mut square = Square::new(
+        let square = Square::new(
             Point::new(0, 0),
             Point::new(square_width - 1, 0),
             Point::new(0, square_width - 1),
@@ -102,18 +102,17 @@ pub fn part1(input: &str) -> AocResult {
         if grid.square_out_of_bounds(square) {
             break;
         }
-        for y in 0..(grid.height - (square_width - 1)) {
-            for x in 0..(grid.width - (square_width - 1)) {
-                square = Square::new(
-                    Point::new(x, y),
-                    Point::new(x + square_width - 1, y),
-                    Point::new(x, y + square_width - 1),
-                    Point::new(x + square_width - 1, y + square_width - 1),
-                );
-                if grid.square_is_trees(square) {
+        let mut square_y = square;
+        let mut square_x = square;
+        for _y in 0..(grid.height - (square_width - 1)) {
+            for _x in 0..(grid.width - (square_width - 1)) {
+                if grid.square_is_trees(square_x) {
                     count += 1;
                 }
+                square_x.shift_left();
             }
+            square_y.shift_down();
+            square_x = square_y;
         }
         square_width += 1;
     }
@@ -134,12 +133,12 @@ pub fn part2(input: &str) -> AocResult {
         if grid.square_out_of_bounds(square) {
             break;
         }
-        let mut rotated_square = square;
+        let mut square_r = square;
         let mut square_y = square;
         let mut square_x = square;
-        for _ in 0..(square_width - 1) {
-            for _ in 0..(grid.height - (square_width - 1)) {
-                for _ in 0..(grid.width - (square_width - 1)) {
+        for _r in 0..(square_width - 1) {
+            for _x in 0..(grid.height - (square_width - 1)) {
+                for _y in 0..(grid.width - (square_width - 1)) {
                     if grid.square_is_trees(square_x) {
                         count += 1;
                     }
@@ -148,9 +147,9 @@ pub fn part2(input: &str) -> AocResult {
                 square_y.shift_down();
                 square_x = square_y;
             }
-            rotated_square.rotate();
-            square_y = rotated_square;
-            square_x = rotated_square;
+            square_r.rotate();
+            square_y = square_r;
+            square_x = square_r;
         }
         square_width += 1;
     }
