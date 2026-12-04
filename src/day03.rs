@@ -1,5 +1,3 @@
-use std::{collections::HashSet, io::IntoInnerError};
-
 use crate::{
     AocResult,
     grid::{Grid, Point},
@@ -7,11 +5,11 @@ use crate::{
 
 fn parse_input(input: &str) -> Result<Grid<char>, String> {
     let lines: Vec<&str> = input.lines().collect();
-    let width = match lines.get(0) {
+    let width = match lines.first() {
         Some(s) => s.len(),
         None => return Err("There should be at least one row".into()),
     };
-    let height = if lines.len() == 0 {
+    let height = if lines.is_empty() {
         return Err("There should be at least one row".into());
     } else {
         lines.len()
@@ -38,6 +36,10 @@ struct Square {
 }
 
 impl Square {
+    fn new(a: Point, b: Point, c: Point, d: Point) -> Self {
+        Self { a, b, c, d }
+    }
+
     fn rotate(&mut self) {
         self.a.x += 1;
         self.b.y += 1;
@@ -84,105 +86,74 @@ impl Grid<char> {
             )
         )
     }
-
-    fn print_square(&self, s: Square) {
-        for y in 0..self.height {
-            for x in 0..self.width {
-                if s.a.x == x && s.a.y == y {
-                    print!("a");
-                } else if s.b.x == x && s.b.y == y {
-                    print!("b");
-                } else if s.c.x == x && s.c.y == y {
-                    print!("c");
-                } else if s.d.x == x && s.d.y == y {
-                    print!("d");
-                } else {
-                    match self.get(Point::new(x, y)) {
-                        Some(Some(c)) => print!("{c}"),
-                        _ => (),
-                    };
-                }
-                print!(" ");
-            }
-            println!();
-        }
-    }
 }
 
 pub fn part1(input: &str) -> AocResult {
     let grid = parse_input(input)?;
     let mut count = 0;
-    let mut width = 2;
+    let mut square_width = 2;
     loop {
-        let mut square = Square {
-            a: Point::new(0, 0),
-            b: Point::new(width - 1, 0),
-            c: Point::new(0, width - 1),
-            d: Point::new(width - 1, width - 1),
-        };
-
+        let mut square = Square::new(
+            Point::new(0, 0),
+            Point::new(square_width - 1, 0),
+            Point::new(0, square_width - 1),
+            Point::new(square_width - 1, square_width - 1),
+        );
         if grid.square_out_of_bounds(square) {
             break;
         }
-
-        for y in 0..(grid.height - (width - 1)) {
-            for x in 0..(grid.width - (width - 1)) {
-                square = Square {
-                    a: Point::new(x, y),
-                    b: Point::new(x + width - 1, y),
-                    c: Point::new(x, y + width - 1),
-                    d: Point::new(x + width - 1, y + width - 1),
-                };
+        for y in 0..(grid.height - (square_width - 1)) {
+            for x in 0..(grid.width - (square_width - 1)) {
+                square = Square::new(
+                    Point::new(x, y),
+                    Point::new(x + square_width - 1, y),
+                    Point::new(x, y + square_width - 1),
+                    Point::new(x + square_width - 1, y + square_width - 1),
+                );
                 if grid.square_is_trees(square) {
                     count += 1;
                 }
             }
         }
-
-        width += 1;
+        square_width += 1;
     }
-
     Ok(count.to_string())
 }
 
 pub fn part2(input: &str) -> AocResult {
     let grid = parse_input(input)?;
     let mut count = 0;
-    let mut width = 2;
+    let mut square_width = 2;
     loop {
-        let square = Square {
-            a: Point::new(0, 0),
-            b: Point::new(width - 1, 0),
-            c: Point::new(0, width - 1),
-            d: Point::new(width - 1, width - 1),
-        };
-        let mut rotated = square;
-        let mut row = square;
-        let mut column = square;
-
+        let square = Square::new(
+            Point::new(0, 0),
+            Point::new(square_width - 1, 0),
+            Point::new(0, square_width - 1),
+            Point::new(square_width - 1, square_width - 1),
+        );
         if grid.square_out_of_bounds(square) {
             break;
         }
-
-        for _ in 0..(width - 1) {
-            for _ in 0..(grid.height - (width - 1)) {
-                for _ in 0..(grid.width - (width - 1)) {
-                    if grid.square_is_trees(column) {
+        let mut rotated_square = square;
+        let mut square_y = square;
+        let mut square_x = square;
+        for _ in 0..(square_width - 1) {
+            for _ in 0..(grid.height - (square_width - 1)) {
+                for _ in 0..(grid.width - (square_width - 1)) {
+                    if grid.square_is_trees(square_x) {
                         count += 1;
                     }
-                    column.shift_left();
+                    square_x.shift_left();
                 }
-                row.shift_down();
-                column = row;
+                square_y.shift_down();
+                square_x = square_y;
             }
-            rotated.rotate();
-            row = rotated;
-            column = rotated;
+            rotated_square.rotate();
+            square_y = rotated_square;
+            square_x = rotated_square;
         }
-
-        width += 1;
+        square_width += 1;
     }
-
     Ok(count.to_string())
 }
 
@@ -205,7 +176,7 @@ mod tests {
         ];
 
         for (i, (input, count)) in inputs.iter().enumerate() {
-            assert_eq!(part1(input).unwrap(), count.to_string(), "{i}")
+            assert_eq!(part1(input).unwrap(), count.to_string(), "test case: {i}")
         }
     }
 
@@ -220,41 +191,14 @@ mod tests {
                 "..#....\n....#..\n.#....#\n...#...\n#....#.\n..#....\n....#..",
                 6,
             ),
+            (
+                "#######\n#######\n#######\n#######\n#######\n#######\n#######",
+                196,
+            ),
         ];
 
         for (i, (input, count)) in inputs.iter().enumerate() {
-            assert_eq!(part2(input).unwrap(), count.to_string(), "{i}")
+            assert_eq!(part2(input).unwrap(), count.to_string(), "test case: {i}")
         }
-        assert!(false)
-    }
-
-    #[test]
-    fn test() {
-        let grid =
-            parse_input("#..#..#\n.......\n.......\n#..#..#\n.......\n.......\n#..#..#").unwrap();
-        let mut square = Square {
-            a: Point::new(0, 0),
-            b: Point::new(4, 0),
-            c: Point::new(0, 4),
-            d: Point::new(4, 4),
-        };
-        grid.print_square(square);
-        println!();
-        square.rotate();
-        grid.print_square(square);
-        println!();
-        square.rotate();
-        grid.print_square(square);
-        println!();
-        square.rotate();
-        grid.print_square(square);
-        println!();
-        square.shift_left();
-        grid.print_square(square);
-        println!();
-        square.shift_down();
-        grid.print_square(square);
-        println!();
-        assert!(false);
     }
 }
