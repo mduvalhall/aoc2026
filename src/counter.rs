@@ -51,10 +51,18 @@ impl<T: Hash + Eq> Counter<T> {
 
 impl<T: Hash + Eq> From<Vec<T>> for Counter<T> {
     fn from(values: Vec<T>) -> Self {
-        let mut counter = Self::new();
-        for value in values {
+        values.into_iter().fold(Self::new(), |mut counter, value| {
             counter.increment(value);
-        }
-        counter
+            counter
+        })
+    }
+}
+
+impl<const N: usize, T: Hash + Eq> From<[T; N]> for Counter<T> {
+    fn from(values: [T; N]) -> Self {
+        values.into_iter().fold(Self::new(), |mut counter, value| {
+            counter.increment(value);
+            counter
+        })
     }
 }
