@@ -1,6 +1,6 @@
 use std::{env, error};
 
-use aoc2026::{Part, Solver, day01, day02, day03, day04, day05, day06, day07};
+use aoc2026::{Part, Solver, day01, day02, day03, day04, day05, day06, day07, day08};
 
 static SOLUTIONS: &[(Solver, Solver)] = &[
     (day01::part1, day01::part2),
@@ -10,6 +10,7 @@ static SOLUTIONS: &[(Solver, Solver)] = &[
     (day05::part1, day05::part2),
     (day06::part1, day06::part2),
     (day07::part1, day07::part2),
+    (day08::part1, day08::part2),
 ];
 
 fn main() -> Result<(), Box<dyn error::Error>> {
